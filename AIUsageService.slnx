@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Core/AIUsageService.Core.csproj" />
+  <Project Path="Host/AIUsageService.csproj" />
+</Solution>

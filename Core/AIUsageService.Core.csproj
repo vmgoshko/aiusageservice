@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AIUsageService" />
+    <None Update="LICENSE;THIRD_PARTY_NOTICES.md;LICENSES/**" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

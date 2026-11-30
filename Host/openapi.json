@@ -1,0 +1,515 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AI Usage Service",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8770"
+    }
+  ],
+  "security": [
+    {
+      "LocalKey": []
+    }
+  ],
+  "paths": {
+    "/v1/profiles": {
+      "get": {
+        "summary": "List configured profiles",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profiles": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Profile"
+                      }
+                    }
+                  },
+                  "required": [
+                    "profiles"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer key missing"
+          },
+          "403": {
+            "description": "Invalid key or insufficient permission"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a profile",
+        "description": "Requires a management key.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer key missing"
+          },
+          "403": {
+            "description": "Invalid key or insufficient permission"
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "summary": "Get the latest quota snapshot",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profiles": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Usage"
+                      }
+                    }
+                  },
+                  "required": [
+                    "profiles"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer key missing"
+          },
+          "403": {
+            "description": "Invalid key or insufficient permission"
+          }
+        }
+      }
+    },
+    "/v1/profiles/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get a profile and its latest quota snapshot",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer key missing"
+          },
+          "403": {
+            "description": "Invalid key or insufficient permission"
+          },
+          "404": {
+            "description": "Profile not found"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Rename a profile",
+        "description": "Requires a management key.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer key missing"
+          },
+          "403": {
+            "description": "Invalid key or insufficient permission"
+          },
+          "404": {
+            "description": "Profile not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Sign out and remove a profile",
+        "description": "Requires a management key.",
+        "responses": {
+          "204": {
+            "description": "Profile removed"
+          },
+          "401": {
+            "description": "Bearer key missing"
+          },
+          "403": {
+            "description": "Invalid key or insufficient permission"
+          },
+          "404": {
+            "description": "Profile not found"
+          },
+          "409": {
+            "description": "Provider CLI missing or profile busy"
+          }
+        }
+      }
+    },
+    "/v1/profiles/{id}/login": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Launch interactive CLI login",
+        "description": "Requires a management key.",
+        "responses": {
+          "202": {
+            "description": "Operation queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer key missing"
+          },
+          "403": {
+            "description": "Invalid key or insufficient permission"
+          },
+          "404": {
+            "description": "Profile not found"
+          },
+          "409": {
+            "description": "Provider CLI missing or profile busy"
+          }
+        }
+      }
+    },
+    "/v1/profiles/{id}/refresh": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Queue a quota refresh",
+        "description": "Requires a management key.",
+        "responses": {
+          "202": {
+            "description": "Operation queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer key missing"
+          },
+          "403": {
+            "description": "Invalid key or insufficient permission"
+          },
+          "404": {
+            "description": "Profile not found"
+          }
+        }
+      }
+    },
+    "/v1/profiles/{id}/history": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read the last 14 days of successful samples",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "samples": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Sample"
+                      }
+                    }
+                  },
+                  "required": [
+                    "samples"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer key missing"
+          },
+          "403": {
+            "description": "Invalid key or insufficient permission"
+          },
+          "404": {
+            "description": "Profile not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "LocalKey": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "claude"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "stale",
+              "sign_in_required",
+              "signing_in",
+              "cli_missing",
+              "unavailable"
+            ]
+          },
+          "fetchedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "provider",
+          "status",
+          "fetchedAt"
+        ]
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "claude"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "stale",
+              "sign_in_required",
+              "signing_in",
+              "cli_missing",
+              "unavailable"
+            ]
+          },
+          "fetchedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Limit"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "provider",
+          "status",
+          "fetchedAt",
+          "limits"
+        ]
+      },
+      "Limit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "windowMinutes": {
+            "type": "integer",
+            "nullable": true
+          },
+          "usedPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "resetsAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "windowMinutes",
+          "usedPercent",
+          "resetsAt"
+        ]
+      },
+      "Sample": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Limit"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "limits"
+        ]
+      },
+      "ProfileInput": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "claude"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "name"
+        ]
+      },
+      "RenameInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  }
+}

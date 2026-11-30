@@ -1,0 +1,11 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+data/
+*.user
+*.log
+auth.json
+.claude.json
+catalog.json
+accounts.json
+service.json
