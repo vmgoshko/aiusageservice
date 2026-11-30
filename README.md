@@ -1,6 +1,8 @@
 # AI Usage Service
 
-AI Usage Service publishes local Codex and Claude subscription quota readings for other applications. It runs under the user's account and delegates sign-in to the vendor CLIs.
+**AI Usage Service** is a standalone background collector for Codex and Claude subscription limits. It manages profiles, records quota history, and publishes readings through a versioned local REST API. It runs under the user's account and delegates sign-in to the vendor CLIs.
+
+[Codex Usage Dock](https://github.com/vmgoshko/AIUsageDock) is a separate Command Palette extension that displays readings and manages profiles. Kindle Dashboard reads the same API to show quota sensors on Kindle. Other applications can use the [OpenAPI contract](Host/openapi.json) and their HTTP client of choice.
 
 ## Install on Windows
 
@@ -43,7 +45,10 @@ Create a read token with `AIUsageService access create --name KindleDashboard`. 
 
 ## Build from source
 
-Run dotnet build AIUsageService.slnx from the repository root with the .NET 10 SDK.
-The service builds independently of CodexUsageDock and Kindle Dashboard. Clients use
-the published REST contract in Host/openapi.json. Provider source attribution and
-license notices are in Core/LICENSE and Core/THIRD_PARTY_NOTICES.md.
+Run `dotnet build AIUsageService.slnx` from the repository root with the .NET 10 SDK.
+
+## Project origins and licenses
+
+The collector adapts provider code developed in [Codex Usage Dock](https://github.com/vmgoshko/AIUsageDock), which was based on [GChavez0210/AIUsageDock](https://github.com/GChavez0210/AIUsageDock). The service, its profile management, and its REST API are developed in this repository.
+
+The Windows archive includes the [upstream MIT license](Core/LICENSE), [third-party notices](Core/THIRD_PARTY_NOTICES.md), and [additional license texts](Core/LICENSES/).
